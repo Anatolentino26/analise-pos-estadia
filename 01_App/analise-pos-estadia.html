@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Análise temática · Avaliação pós-estadia</title>
+<style>
+:root{
+  --bg:#f5f6fa; --card:#fff; --ink:#1d2430; --muted:#667085; --line:#e4e7ec;
+  --accent:#2f6fed; --accent-soft:#eef4ff;
+  --neg:#c0392b; --neg-soft:#fdecea;
+  --pos:#1e8e5a; --pos-soft:#e6f6ee;
+  --mix:#b7791f; --mix-soft:#fdf5e6;
+  --oth:#98a2b3; --oth-soft:#f1f3f7;
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h1{font-size:22px;margin:0;font-weight:700}
+h2{font-size:16px;margin:0 0 10px;font-weight:650}
+h3{font-size:14px;margin:0 0 6px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.empty{padding:18px;text-align:center;background:var(--soft,#f9fafb);border:1px dashed var(--line);border-radius:10px}
+
+/* Cabeçalho */
+.hero{background:linear-gradient(135deg,#2f6fed 0%,#5b8cf5 100%);color:#fff;padding:22px 28px}
+.hero-in{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.hero .sub{margin:4px 0 0;color:#dbe6ff;font-size:14px}
+.privacy{background:rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-size:13px}
+
+/* Esquema */
+main{max-width:1180px;margin:0 auto;padding:22px 24px 40px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media (max-width:860px){.sources{grid-template-columns:1fr}}
+.src-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.badge{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:3px 8px;color:#fff}
+.b-form{background:var(--accent)}
+.b-verb{background:#7a5af8}
+.count{font-size:13px;color:var(--muted);margin-top:4px}
+.count b{color:var(--ink)}
+
+/* Botões e campos */
+button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:9px;padding:9px 16px;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(1.06)}
+button:disabled{opacity:.5;cursor:default}
+button.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.secondary:hover{background:#f7f8fb}
+button.ghost{background:transparent;color:var(--neg);padding:4px 8px;font-weight:600}
+input[type=text],input[type=date],select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;width:100%}
+textarea{min-height:76px;resize:vertical}
+input[type=text]:focus,input[type=date]:focus,select:focus,textarea:focus{outline:2px solid #bcd0ff;border-color:var(--accent)}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:640px){.grid3{grid-template-columns:1fr}}
+
+/* Zona de carregamento */
+.drop{border:2px dashed #c9d6f5;background:#fbfcff;border-radius:12px;padding:22px;text-align:center;color:var(--muted);transition:.15s}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop input{margin-top:10px}
+
+/* Feedback verbal */
+.vform{display:grid;gap:10px}
+.vform .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.warn{margin-top:10px;background:var(--mix-soft);border:1px solid #f1dcae;color:#7a4f0c;border-radius:9px;padding:8px 10px;font-size:13px}
+.vlist{display:grid;gap:10px;margin-top:14px;max-height:420px;overflow:auto;padding-right:4px}
+.vitem{border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:#fff}
+.vitem p{margin:6px 0 8px}
+.vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vhead .muted{flex:1}
+.chip{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px}
+.chip.pos{background:var(--pos-soft);color:var(--pos)}
+.chip.neg{background:var(--neg-soft);color:var(--neg)}
+.chip.oth{background:var(--oth-soft);color:#475467}
+.tag{display:inline-block;background:#eef2f7;border-radius:999px;padding:1px 9px;margin:2px 4px 2px 0;font-size:12px;color:#344054}
+
+/* Seletor de fonte */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 20px}
+.seg-ctrl{display:inline-flex;background:#eef1f6;border-radius:11px;padding:4px;gap:4px}
+.seg-ctrl button{background:transparent;color:#475467;padding:7px 14px;border-radius:8px;font-weight:600}
+.seg-ctrl button:hover{background:rgba(255,255,255,.6);filter:none}
+.seg-ctrl button.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+
+/* Estatísticas */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;border-top:3px solid var(--accent)}
+.stat.neg{border-top-color:var(--neg)}
+.stat.pos{border-top-color:var(--pos)}
+.stat b{display:block;font-size:24px;margin-top:2px}
+
+/* Gráfico */
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:2px 0 12px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.sw.pos,.seg.pos{background:var(--pos)}
+.sw.neg,.seg.neg{background:var(--neg)}
+.sw.oth,.seg.oth{background:var(--oth)}
+.crow{display:grid;grid-template-columns:200px 1fr 40px;align-items:center;gap:12px;margin:9px 0}
+.clabel{font-size:14px}
+.cbar{display:flex;height:28px;background:#f2f4f7;border-radius:7px;overflow:hidden;gap:2px;padding:0}
+.seg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;min-width:26px;flex:none;transition:filter .15s;cursor:default}
+.seg:hover{filter:brightness(1.12)}
+.ctotal{font-weight:700;text-align:right}
+
+/* Tabelas */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;background:#fafbfc}
+table tr:hover td{background:#f7f9ff}
+.bar{height:6px;background:#eef2f7;border-radius:4px;overflow:hidden;min-width:120px;margin-top:5px}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .mix{color:var(--mix)}
+.src-tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.src-tag.f{background:var(--accent-soft);color:var(--accent)}
+.src-tag.v{background:#f1ebff;color:#6941c6}
+
+/* Recomendações */
+.rec{border-left:4px solid var(--accent);padding:12px 16px;background:#fafbff;border-radius:9px;margin-bottom:12px}
+.rec b{font-size:15px}
+.rec label{margin-top:8px}
+.rec textarea,.rec input{margin-top:3px}
+.rec textarea{min-height:58px}
+
+.note{font-size:13px;background:var(--mix-soft);border:1px solid #f1dcae;border-radius:9px;padding:12px;margin-top:14px}
+.engine{font-size:13px;color:var(--muted);margin:10px 0 0}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+/* Acesso */
+.auth{position:fixed;inset:0;background:linear-gradient(135deg,#2f6fed 0%,#5b8cf5 100%);display:grid;place-items:center;padding:20px;z-index:10}
+.auth-card{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(16,24,40,.25)}
+.auth-card h2{font-size:20px;margin-bottom:4px}
+.auth-card form{display:grid;gap:12px;margin-top:16px}
+.auth-err{color:var(--neg);font-size:13px;min-height:18px;margin:0}
+.link-btn{background:none;color:var(--accent);padding:0;font-weight:600;font-size:13px}
+.link-btn:hover{filter:none;text-decoration:underline}
+.hero-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hero button.out{background:rgba(255,255,255,.18);color:#fff}
+.daily{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;max-height:320px;overflow:auto;margin:12px 0 0;font-family:ui-monospace,Consolas,monospace}
+/* ===== Refinamento visual e de utilização ===== */
+body{background:#f3f5fb}
+.hero{background:linear-gradient(135deg,#1f4fd1 0%,#2f6fed 45%,#7a5af8 100%);padding:26px 28px 22px;box-shadow:0 8px 24px rgba(47,111,237,.18)}
+.hero h1{font-size:24px;letter-spacing:-.01em}
+.hero .sub{font-size:14.5px;opacity:.95}
+.privacy{background:rgba(255,255,255,.2);font-weight:600}
+.steps{max-width:1180px;margin:0 auto;padding:16px 24px 0;display:flex;gap:10px;flex-wrap:wrap}
+.steps a{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:7px 14px 7px 8px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.05);transition:border-color .15s,color .15s,transform .15s}
+.steps a:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.steps a span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
+main{padding-top:18px;scroll-margin-top:12px}
+main section[id]{scroll-margin-top:72px}
+.card{border-radius:16px;border:1px solid #e6e9f2;box-shadow:0 2px 8px rgba(16,24,40,.05);padding:22px}
+h2{font-size:17px;letter-spacing:-.005em}
+button{border-radius:10px;padding:10px 18px;box-shadow:0 1px 2px rgba(47,111,237,.25);transition:transform .08s,filter .15s}
+button:active{transform:scale(.98)}
+button.secondary{box-shadow:none}
+input[type=text],input[type=date],select,textarea{border-radius:10px;padding:9px 11px;border-color:#d9dee8}
+.drop{border-radius:14px;padding:26px;background:linear-gradient(180deg,#fbfcff,#f5f8ff);transition:border-color .15s,background .15s}
+.drop:hover{border-color:var(--accent)}
+.toolbar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-radius:14px;margin-top:-6px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.stat{border-radius:14px;padding:16px 18px;border:1px solid #e6e9f2;border-top:4px solid var(--accent);background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.04)}
+.stat.neg{border-top-color:var(--neg)}
+.stat.pos{border-top-color:var(--pos)}
+.stat b{font-size:28px;font-weight:750;letter-spacing:-.02em}
+.stat .muted{font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:11.5px}
+.crow{grid-template-columns:190px 1fr 44px;padding:8px 10px;border-radius:10px;transition:background .15s}
+.crow:hover{background:#f7f9ff}
+.cbar{height:30px;border-radius:9px;background:#eef1f7}
+.seg{border-radius:6px}
+.ctotal{font-size:15px}
+.vitem{border-radius:12px;border-color:#e6e9f2;box-shadow:0 1px 2px rgba(16,24,40,.03);transition:box-shadow .15s}
+.vitem:hover{box-shadow:0 4px 12px rgba(16,24,40,.08)}
+.rec{border-radius:12px;border-left-width:5px;background:linear-gradient(90deg,#f5f8ff,#fff)}
+.note{border-radius:12px}
+.warn{border-radius:10px}
+th{background:#f8f9fc}
+table tr:hover td{background:#f5f8ff}
+.empty{border-radius:12px;padding:22px}
+.fatal{position:fixed;left:12px;right:12px;bottom:12px;background:#fdecea;color:#7a1f16;border:1px solid #f5c2bd;border-radius:10px;padding:12px 14px;font-size:13px;z-index:99;display:none;box-shadow:0 8px 20px rgba(16,24,40,.15)}
+.rep-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);font-weight:700}
+.rep-title{font-size:22px;margin:4px 0 16px;letter-spacing:-.01em}
+.rep-h4{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:22px 0 6px;font-weight:700}
+.tema-row{display:grid;grid-template-columns:200px 1fr 150px;gap:12px;align-items:center;margin:9px 0}
+.tema-bar{height:10px;border-radius:6px;background:#eef1f7;overflow:hidden}
+.tema-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#7a5af8);border-radius:6px}
+.tema-num{font-size:13px;color:var(--muted);text-align:right}
+.rep-day{border:1px solid #e6e9f2;border-radius:12px;padding:14px 16px;margin-top:12px;background:#fff}
+.rep-day-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.rep-day-h b{font-size:16px}
+.rep-item{padding:10px 0;border-bottom:1px dashed #e6e9f2}
+.rep-item:last-child{border-bottom:0}
+.rep-item p{margin:6px 0}
+.rep-empty{font-size:14px;color:var(--muted)}
+@media (max-width:640px){.tema-row{grid-template-columns:1fr}.tema-num{text-align:left}}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.insights{margin:4px 0 0;padding-left:20px}
+.insights li{margin:6px 0}
+@media (max-width:640px){.row3{grid-template-columns:1fr}}
+.src-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+.src-col{min-width:0}
+.src-title{font-size:14px;margin:0 0 10px;padding:6px 12px;border-radius:8px;display:inline-block}
+.src-title.f{background:var(--accent-soft);color:var(--accent)}
+.src-title.v{background:#f1ebff;color:#6941c6}
+.src-col .stats{grid-template-columns:repeat(2,1fr);margin-bottom:10px}
+.src-col .stat b{font-size:22px}
+@media (max-width:860px){.src-cols{grid-template-columns:1fr}}
+.rec-hint{font-size:13px;color:var(--muted)}
+#sec-recs{background:linear-gradient(180deg,#eef4ff 0%,#fff 220px);border:1px solid #cfdcff;box-shadow:0 10px 30px rgba(47,111,237,.12);padding:26px;position:relative;overflow:hidden}
+#sec-recs::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--accent),#7a5af8)}
+#sec-recs h2{font-size:22px;margin-bottom:6px}
+#sec-recs .rec{position:relative;background:#fff;border:1px solid #dbe6ff;border-left:6px solid var(--accent);border-radius:14px;padding:18px 20px 18px 66px;box-shadow:0 2px 8px rgba(47,111,237,.08);margin-bottom:14px;min-width:0}
+#sec-recs .rec b{font-size:17px;display:block}
+#sec-recs .rec .num{position:absolute;left:18px;top:18px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+#sec-recs .rec label{min-width:0;margin-top:10px;font-weight:600;color:var(--ink)}
+#sec-recs .rec textarea{min-height:72px;font-size:15px;min-width:0}
+#sec-recs .rec input{font-size:15px;min-width:0}
+.rep-head-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rep-head-row button{padding:6px 12px;font-size:13px}
+.hidden{display:none!important}
+.period-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:10px 0 6px}
+.period-row label{min-width:150px}
+.src-cols>*{min-width:0}
+.src-col .table-wrap{max-width:100%;overflow-x:auto}
+.seg{cursor:pointer}
+.drill{margin-top:16px;border:1px solid #cfdcff;border-radius:14px;padding:16px;background:#f8fbff}
+.drill.hidden{display:none}
+.drill-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.drill .rep-item{padding:10px 0;border-bottom:1px dashed #e6e9f2}
+.drill .rep-item:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+
+<div id="app" class="hidden">
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>Análise temática · Avaliação pós-estadia</h1>
+      <p class="sub">Respostas do inquérito e feedback recebido no hotel, analisados em conjunto ou separadamente.</p>
+    </div>
+    <div class="hero-actions">
+      <div class="privacy">Corre no teu navegador. Nada é enviado para servidores.</div>
+    </div>
+  </div>
+</header>
+
+<nav class="steps" aria-label="Secções">
+  <a href="#sec-fontes"><span>1</span>Carregar e registar</a>
+  <a href="#sec-recs"><span>2</span>Recomendações</a>
+  <a href="#sec-resultados"><span>3</span>Relatórios</a>
+</nav>
+
+<main>
+
+  <!-- Fontes -->
+  <section class="sources" id="sec-fontes">
+
+    <article class="card">
+      <div class="src-head"><span class="badge b-form">Inquérito</span><h2>Respostas do Google Forms</h2></div>
+      <div id="drop" class="drop">
+        Arrasta aqui o CSV do Google Forms<br>
+        <span class="muted">Respostas → Mais → Descarregar respostas (.csv)</span><br>
+        <input type="file" id="file" accept=".csv,text/csv">
+      </div>
+      <p class="muted" id="fileInfo"></p>
+      <div class="count" id="formCount"></div>
+
+      <div id="cfg" class="hidden" style="margin-top:14px">
+        <h3>Perguntas abertas</h3>
+        <div class="grid3">
+          <label>Gostou mais<select data-q="g"></select></label>
+          <label>Poderia ter sido melhor<select data-q="m"></select></label>
+          <label>Outras partilhas<select data-q="o"></select></label>
+        </div>
+        <p class="muted" style="margin:8px 0 0">As colunas são detetadas pelo título das perguntas. Ajusta se necessário.</p>
+        <div class="row" style="margin-top:12px;justify-content:space-between">
+          <label style="display:flex;gap:6px;align-items:center;color:var(--ink)">
+            <input type="checkbox" id="useAI"> Usar a IA integrada do Chrome, se disponível
+          </label>
+          <button id="run">Analisar respostas do inquérito</button>
+        </div>
+        <p class="engine" id="engine"></p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="src-head"><span class="badge b-verb">Hotel</span><h2>Feedback recebido no hotel</h2></div>
+      <p class="muted" style="margin-top:0">Elogios, críticas, reclamações e sugestões ouvidos de forma verbal. Registo imediato, sem IA.</p>
+
+      <form id="vform" class="vform">
+        <div class="row2">
+          <label>Tipo
+            <select id="vtipo">
+              <option>Elogio</option>
+              <option>Crítica</option>
+              <option>Reclamação</option>
+              <option>Sugestão</option>
+            </select>
+          </label>
+          <label>Data
+            <input type="date" id="vdata">
+          </label>
+        </div>
+        <label>Etiquetas (opcional, separadas por vírgula)
+          <input type="text" id="vtags" placeholder="Ex.: pequeno-almoço, urgente">
+        </label>
+        <label>O que foi dito
+          <textarea id="vtxt" placeholder="Ex.: O pequeno-almoço acabou cedo ao domingo."></textarea>
+        </label>
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <span class="muted" id="vmsg"></span>
+          <button type="submit">Adicionar feedback</button>
+        </div>
+      </form>
+
+      <div class="warn">Regista apenas o conteúdo. Não escrevas nomes de hóspedes nem números de quarto.</div>
+
+      <div class="section-title" style="margin-top:16px;margin-bottom:0">
+        <h3 style="margin:0">Registos</h3>
+        <div class="row" style="gap:12px;align-items:center">
+          <span class="count" id="vcount"></span>
+          <button type="button" class="secondary" id="vToggle">▾ Esconder</button>
+        </div>
+      </div>
+      <div class="vlist" id="vlist"></div>
+    </article>
+
+  </section>
+
+  <!-- Seletor de fonte -->
+  <section class="card toolbar">
+    <div class="seg-ctrl" role="group" aria-label="Fonte a mostrar">
+      <button data-src="form" aria-pressed="false">Inquérito</button>
+      <button data-src="verbal" class="on" aria-pressed="true">Feedback no hotel</button>
+    </div>
+    <span class="muted" id="scope"></span>
+  </section>
+
+  <!-- Recomendações -->
+  <section class="card" id="sec-recs">
+    <h2>Recomendações para melhorar a satisfação dos hóspedes</h2>
+    <p class="muted">Geradas a partir dos três temas com mais menções negativas, no período e na fonte escolhidos. Edita o texto antes de as usar; as edições mantêm-se ao mudar de período.</p>
+    <div class="period-row">
+      <label>De<input type="date" id="rDe"></label>
+      <label>Até<input type="date" id="rAte"></label>
+    </div>
+    <div id="recList"></div>
+  </section>
+
+  <!-- Relatório por fonte -->
+  <section class="card" id="sec-resultados">
+    <div class="section-title">
+      <div>
+        <h2 style="margin:0">Relatórios</h2>
+        <p class="muted" style="margin:4px 0 0">Escolhe o período uma vez e vê as fontes, o relatório formatado e o histórico.</p>
+      </div>
+    </div>
+    <div class="period-row" style="margin-top:14px">
+      <label>De<input type="date" id="pDe"></label>
+      <label>Até<input type="date" id="pAte"></label>
+    </div>
+
+    <h3 style="margin-top:20px">Por fonte</h3>
+    <p class="muted" style="margin:4px 0 14px">Inquérito e feedback recebido no hotel, lado a lado. As fontes não são somadas, para evitar duplicações. Clica numa cor do gráfico para ver os registos por trás dela.</p>
+    <div class="src-cols">
+      <div class="src-col">
+        <h3 class="src-title f">Inquérito</h3>
+        <div class="stats" id="statsForm"></div>
+        <div id="chartForm"></div>
+        <div class="table-wrap"><table id="tblForm"></table></div>
+      </div>
+      <div class="src-col">
+        <h3 class="src-title v">Feedback recebido no hotel</h3>
+        <div class="stats" id="statsVerb"></div>
+        <div id="chartVerb"></div>
+        <div class="table-wrap"><table id="tblVerb"></table></div>
+      </div>
+    </div>
+    <div id="drill" class="drill hidden"></div>
+    <p class="muted" style="margin-top:12px">Positivas = menções em registos positivos. Negativas = menções em registos negativos. Uma resposta conta uma vez por tema.</p>
+
+    <h3 style="margin-top:28px">Relatório por data</h3>
+    <div class="section-title" style="margin-top:6px">
+      <p class="muted" style="margin:0">Usa o período escolhido acima. Guarda, exporta ou compara.</p>
+      <div class="row">
+        <label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:14px"><input type="checkbox" id="dComp"> Comparar com o período anterior</label>
+        <button class="secondary" id="dDl">Exportar (.md)</button>
+        <button id="dGen">Guardar relatório</button>
+      </div>
+    </div>
+    <div class="seg-ctrl" role="group" aria-label="Fonte do relatório" style="margin:12px 0 4px">
+      <button type="button" data-dsrc="form" aria-pressed="false">Inquérito</button>
+      <button type="button" data-dsrc="verbal" class="on" aria-pressed="true">Feedback no hotel</button>
+    </div>
+    <p class="muted" id="dInfo"></p>
+    <div id="dOut"></div>
+    <h3 style="margin-top:18px">Histórico</h3>
+    <div id="dList" class="vlist" style="max-height:260px"></div>
+  </section>
+
+  <!-- Detalhe -->
+  <section class="card">
+    <h2>Registos codificados</h2>
+    <div class="table-wrap"><table id="detTbl"></table></div>
+    <div class="row" style="margin-top:14px">
+      <button class="secondary" id="exCsv">Exportar CSV</button>
+      <button class="secondary" id="exMd">Exportar relatório (.md)</button>
+      <button class="secondary" id="cpMd">Copiar relatório</button>
+    </div>
+    <p class="muted" id="cpInfo"></p>
+    <div class="note" id="limits"></div>
+  </section>
+
+</main>
+</div>
+<div id="fatal" class="fatal" role="alert"></div>
+
+<script>
+function showFatal(t){ const el = document.getElementById('fatal'); if(el){ el.textContent = t + ' Se o problema continuar, envia esta mensagem.'; el.style.display = 'block'; } }
+window.addEventListener('error', e => showFatal('Erro: ' + e.message + '.'));
+window.addEventListener('unhandledrejection', e => showFatal('Erro: ' + ((e.reason && e.reason.message) || e.reason) + '.'));
+const $ = id => document.getElementById(id);
+const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const msg = t => { $('engine').textContent = t; };
+
+/* ---------- Temas (do guia de análise) ---------- */
+const THEMES = {
+  "Limpeza e higiene": ["limp", "limpo", "limpa", "limpeza", "sujo", "suja", "sujidade", "poeira", "pó", "cabelo", "higien", "higién", "desinfet", "desinfect", "mau cheiro", "cheiro", "manchas", "bolor", "mofo", "toalha", "lençóis", "lencois", "roupa de cama"],
+  "Atendimento e receção": ["receção", "recepção", "rececionist", "recepcionist", "funcionári", "staff", "atendimento", "atencios", "atenciosa", "simpát", "simpático", "simpática", "educad", "gentil", "rude", "antipát", "profissional", "disponibilidade", "prestável", "prestabilidade", "acolhimento", "pessoal", "equipa", "check-in", "check in", "check-out", "check out"],
+  "Conforto e equipamentos": ["cama", "colchão", "almofada", "travesseiro", "conforto", "desconforto", "barulho", "ruído", "insonorização", "isolamento acústico", "ar condicionado", "aquecimento", "frio", "quente", "temperatura", "espaço", "wi-fi", "wifi", "internet", "chuveiro", "duche", "pressão da água", "televisão", "televis", "tomada", "iluminação", "luz", "equipamento"],
+  "Comunicação e informação": ["informaç", "comunicação", "comunica", "email", "e-mail", "instruç", "indicaç", "não sabia", "ninguém informou", "avis", "contacto", "contato", "resposta", "responder", "esclarecimento", "informação insuficiente", "mensagem", "sinalização", "orientação", "língua", "idioma"],
+  "Relação qualidade-preço": ["preço", "preco", "caro", "cara", "barato", "valor", "pagar", "pagamento", "vale a pena", "custo", "qualidade-preço", "qualidade preço", "relação", "custo-benefício", "excessivo", "acessível", "sobretaxa", "taxa adicional", "suplemento", "cobrança"],
+  "Localização e acessibilidade": ["localiza", "centro", "perto", "próximo", "longe", "acesso", "acessibilidade", "transporte", "estacionamento", "parque", "garagem", "metro", "autocarro", "paragem", "estação", "zona", "bairro", "distância", "deslocação", "localização central", "mobilidade", "escadas", "elevador", "acesso condicionado"],
+  "Restauração e pequeno-almoço": ["pequeno-almoço", "pequeno almoço", "pequeno-almoco", "pequeno almoco", "restaurante", "almoço", "jantar", "comida", "refeição", "refeicao", "buffet", "café", "cafe", "menu", "prato", "sobremesa", "cozinha", "bebida", "variedade", "qualidade da comida", "apresentação", "sabor", "frescura", "temperatura dos alimentos", "opções vegetarianas", "opções vegan", "glúten", "sem lactose", "horário"],
+  "Lazer e animação": ["animação", "animacao", "animador", "piscina", "spa", "ginásio", "ginasio", "entretenimento", "música", "musica", "evento", "atividades", "actividades", "lazer", "espetáculo", "espetaculo", "sauna", "jacuzzi", "massagens", "crianças", "infantil", "recreação", "jogos", "atividades desportivas"],
+  "Quartos e instalações": ["quarto", "quartos", "casa de banho", "casa-de-banho", "banheiro", "decoração", "decoracao", "mobiliário", "mobília", "varanda", "terraço", "janela", "vista", "dimensão", "tamanho", "espaço", "instalações", "instalações sanitárias", "conservação", "remodelação", "renovação", "moderno", "antigo", "funcionalidade", "privacidade"],
+  "Manutenção e funcionamento": ["avaria", "avariado", "avariada", "manutenção", "reparação", "reparar", "estragado", "estragada", "partido", "partida", "defeito", "danificado", "lâmpada", "torneira", "descarga", "autoclismo", "elevador", "infiltração", "fuga de água", "canalização", "esgoto", "entupido", "não funciona", "deixou de funcionar", "falha técnica", "equipamento avariado"],
+  "Reservas e processos administrativos": ["reserva", "reservas", "reservar", "booking", "confirmação", "disponibilidade", "cancelamento", "alteração", "tarifa", "preço da reserva", "pagamento", "faturação", "fatura", "factura", "recibo", "cobrança", "caução", "depósito", "pré-autorização", "check-in", "check in", "check-out", "check out", "horário de entrada", "horário de saída", "reembolso", "overbooking"],
+  "Descontos, fidelização e benefícios": ["desconto", "descontos", "fidelização", "fidelizacao", "fidelidade", "promoção", "promocao", "cartão", "cartao", "pontos", "cliente frequente", "hóspede frequente", "oferta", "vantagem", "benefício", "beneficio", "programa de fidelização", "upgrade", "cortesia", "recompensa", "tarifa especial"]
+};
+const TEMAS = Object.keys(THEMES);
+const OUTRO = 'Outro';
+
+const REC = {
+  "Limpeza e higiene": {acao:"Rever a lista de limpeza de quartos e casas de banho, com inspeção final antes da chegada de cada hóspede e verificação da roupa de cama e das toalhas.", medir:"Menções negativas sobre limpeza e higiene no próximo ciclo."},
+  "Atendimento e receção": {acao:"Reforçar a formação da equipa de receção em cordialidade, disponibilidade e tempos de resposta, sobretudo no check-in e no check-out.", medir:"Menções negativas sobre atendimento e receção no próximo ciclo."},
+  "Conforto e equipamentos": {acao:"Fazer uma inspeção mensal de camas, almofadas, isolamento acústico, ar condicionado, chuveiros e televisão, com registo de avarias.", medir:"Menções negativas sobre conforto e equipamentos no próximo ciclo."},
+  "Comunicação e informação": {acao:"Enviar um email de pré-chegada com horários, contactos e instruções, e deixar informação clara no quarto e na receção.", medir:"Menções negativas sobre comunicação e informação no próximo ciclo."},
+  "Relação qualidade-preço": {acao:"Rever o que está incluído na tarifa e os suplementos cobrados, e comunicá-los de forma clara antes da reserva.", medir:"Menções negativas sobre qualidade-preço no próximo ciclo."},
+  "Localização e acessibilidade": {acao:"Publicar indicações de acesso, transportes e estacionamento, incluindo as opções para pessoas com mobilidade reduzida.", medir:"Menções negativas sobre localização e acessibilidade no próximo ciclo."},
+  "Restauração e pequeno-almoço": {acao:"Rever a oferta e o horário do pequeno-almoço e do restaurante, com reposição regular e controlo da temperatura dos pratos.", medir:"Menções negativas sobre restauração e pequeno-almoço no próximo ciclo."},
+  "Lazer e animação": {acao:"Rever o calendário de animação e as áreas de lazer, confirmando que estão abertas e que as atividades anunciadas se realizam.", medir:"Menções negativas sobre lazer e animação no próximo ciclo."},
+  "Quartos e instalações": {acao:"Fazer uma vistoria mensal de quartos e casas de banho (mobiliário, varandas, iluminação e conservação), com plano de renovação.", medir:"Menções negativas sobre quartos e instalações no próximo ciclo."},
+  "Manutenção e funcionamento": {acao:"Criar um registo de avarias com prazo de resposta definido, dando prioridade a torneiras, autoclismos, elevadores e fugas de água.", medir:"Menções negativas sobre manutenção e funcionamento no próximo ciclo."},
+  "Reservas e processos administrativos": {acao:"Rever o processo de reserva, alterações, cancelamentos e faturação, com confirmação escrita das condições e dos horários de entrada e saída.", medir:"Menções negativas sobre reservas e processos administrativos no próximo ciclo."},
+  "Descontos, fidelização e benefícios": {acao:"Clarificar as condições de descontos, do programa de fidelização e dos benefícios, comunicando-as no check-in e no email de pré-chegada.", medir:"Menções negativas sobre descontos, fidelização e benefícios no próximo ciclo."},
+  [OUTRO]: {acao:'Ler manualmente os registos classificados como Outro e decidir se merecem um tema próprio.', medir:'Número de registos classificados como Outro no próximo ciclo.'}
+};
+
+/* ---------- Motor 1: palavras-chave (funciona em qualquer navegador) ---------- */
+const KW_RX = {};
+function kwRx(k){
+  if(!KW_RX[k]) KW_RX[k] = new RegExp('(?<!\\p{L})' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu');
+  return KW_RX[k];
+}
+function kwThemes(text){
+  const t = String(text);
+  const found = TEMAS.filter(n => THEMES[n].some(k => kwRx(k).test(t)));
+  return found.length ? found : [OUTRO];
+}
+
+/* ---------- Motor 2: IA integrada do Chrome (Prompt API, no dispositivo) ---------- */
+async function aiAvailable(){
+  try{
+    if(!('LanguageModel' in self)) return false;
+    const a = await LanguageModel.availability();
+    return ['available','downloadable','downloading'].includes(a);
+  }catch(e){ return false; }
+}
+let baseSession = null;
+async function getAISession(){
+  if(baseSession) return baseSession;
+  baseSession = await LanguageModel.create({
+    initialPrompts:[{role:'system', content:'Classificas respostas de hóspedes em temas. Respondes sempre apenas com JSON válido, sem texto extra.'}]
+  });
+  return baseSession;
+}
+async function aiThemes(text){
+  const base = await getAISession();
+  const s = base.clone ? await base.clone() : base;
+  try{
+    const out = await s.prompt(
+      `Temas permitidos: ${TEMAS.join(' | ')} | ${OUTRO}.\n` +
+      `Resposta do hóspede: """${text}"""\n` +
+      `Devolve {"temas": [...]} com os temas que a resposta menciona, usando só os permitidos. Se nenhum se aplicar, devolve {"temas": []}.`
+    );
+    const j = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1));
+    const t = [...new Set((j.temas || []).filter(x => TEMAS.includes(x) || x === OUTRO))];
+    return t.length ? t : [OUTRO];
+  } finally {
+    if(s !== base && s.destroy) s.destroy();
+  }
+}
+
+/* ---------- CSV ---------- */
+function parseCSV(text, d){
+  const rows = []; let row = [], f = '', q = false;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(q){
+      if(c === '"'){ if(text[i+1] === '"'){ f += '"'; i++; } else q = false; }
+      else f += c;
+    } else {
+      if(c === '"') q = true;
+      else if(c === d){ row.push(f); f = ''; }
+      else if(c === '\n' || c === '\r'){
+        if(c === '\r' && text[i+1] === '\n') i++;
+        row.push(f); rows.push(row); row = []; f = '';
+      } else f += c;
+    }
+  }
+  if(f.length || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+/* Células que começam por = + - @ são neutralizadas com um apóstrofo, para não serem lidas como fórmulas ao abrir o CSV */
+const csvCell = v => {
+  let s = String(v === undefined || v === null ? '' : v);
+  if(/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+};
+
+/* ---------- Estado ---------- */
+const TIPOS = {
+  'Elogio':     {k:'g', cls:'pos', sent:'pos'},
+  'Crítica':    {k:'m', cls:'neg', sent:'neg'},
+  'Reclamação': {k:'m', cls:'neg', sent:'neg'},
+  'Sugestão':   {k:'o', cls:'oth', sent:'neu'}
+};
+const SENT_LABEL = {pos:'Positivo', neg:'Negativo', neu:'Neutro'};
+const sentOf = v => v.sent || TIPOS[v.tipo].sent;
+const etiquetasOf = v => Array.isArray(v.tags) ? v.tags : [];
+/* Temas do registo: os do dicionário e as etiquetas escritas pela pessoa */
+function temasOf(v){
+  const base = kwThemes(v.txt).filter(x => x !== OUTRO);
+  const all = [...new Set([...base, ...etiquetasOf(v)])];
+  return all.length ? all : [OUTRO];
+}
+function itemOf(v){
+  return {src:'verbal', k:TIPOS[v.tipo].k, sent:sentOf(v), tipo:v.tipo, data:v.data, txt:v.txt, temas:temasOf(v), etiquetas:etiquetasOf(v)};
+}
+const CAMPO = {g:'Gostou mais', m:'Poderia ter sido melhor', o:'Outras partilhas'};
+const GUESS = {g:/gostou/i, m:/melhor/i, o:/partilhar|mais alguma/i};
+const STORE = 'pos-estadia-feedback-verbal-v1';
+const SRC_LABEL = {all:'Todas as fontes', form:'Inquérito', verbal:'Feedback no hotel'};
+
+let HEAD = null, DATA = null;   // CSV carregado
+const FORM_KEY = 'pe-form-v1';
+function loadForm(){
+  try{ const s = JSON.parse(localStorage.getItem(FORM_KEY) || 'null'); if(s && Array.isArray(s.items)) return s; }catch(e){}
+  return null;
+}
+function saveForm(){ try{ localStorage.setItem(FORM_KEY, JSON.stringify({items: FORM, info: FORM_INFO})); }catch(e){} }
+const SAVED_FORM = loadForm();
+let FORM = SAVED_FORM ? SAVED_FORM.items : [];               // registos do inquérito já analisados
+let FORM_INFO = SAVED_FORM ? SAVED_FORM.info : {people:0, motores:[]};
+let VERB = loadVerbal();
+let VOPEN = true;                // lista de registos aberta
+let DSRC = 'verbal';             // fonte do relatório por data         // feedback verbal (persistente)
+let SRC = 'verbal';
+let RECS = [];
+const REC_EDITS = {};
+
+function loadVerbal(){
+  try{ const v = JSON.parse(localStorage.getItem(STORE) || '[]'); return Array.isArray(v) ? v : []; }
+  catch(e){ return []; }
+}
+function saveVerbal(){
+  try{ localStorage.setItem(STORE, JSON.stringify(VERB)); }catch(e){}
+}
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* Todos os registos, com a fonte e os temas */
+function allItems(){
+  const form = FORM.map(x => ({...x}));
+  const verb = VERB.map(itemOf);
+  return [...form, ...verb];
+}
+function filtered(){
+  return allItems().filter(x => SRC === 'all' || x.src === SRC);
+}
+function computeStats(list){
+  const st = {};
+  TEMAS.concat(OUTRO).forEach(t => st[t] = {tema:t, total:0, pos:0, neg:0, oth:0, ex:''});
+  list.forEach(it => it.temas.forEach(t => {
+    const s = st[t] || (st[t] = {tema:t, total:0, pos:0, neg:0, oth:0, ex:''});
+    s.total++;
+    if(it.sent === 'pos') s.pos++; else if(it.sent === 'neg') s.neg++; else s.oth++;
+    if(!s.ex) s.ex = String(it.txt).slice(0, 120);
+  }));
+  return Object.values(st).filter(s => s.total > 0)
+    .sort((a, b) => b.neg - a.neg || b.total - a.total);
+}
+
+/* ---------- Carregar CSV ---------- */
+const drop = $('drop'), file = $('file');
+['dragenter','dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', ev => loadFile(ev.dataTransfer.files[0]));
+file.addEventListener('change', () => loadFile(file.files[0]));
+
+function loadFile(f){
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => loadText(String(r.result), f.name);
+  r.readAsText(f, 'utf-8');
+}
+
+function loadText(text, name){
+  text = text.replace(/^\uFEFF/, '');
+  const first = (text.split(/\r?\n/)[0] || '');
+  const d = first.split(';').length > first.split(',').length ? ';' : ',';
+  const rows = parseCSV(text, d);
+  if(rows.length < 2){ $('fileInfo').textContent = 'Ficheiro sem respostas.'; return; }
+  HEAD = rows[0]; DATA = rows.slice(1);
+  $('fileInfo').textContent = `${name}: ${DATA.length} respostas, ${HEAD.length} colunas.`;
+  const opts = `<option value="-1">— nenhuma —</option>` +
+    HEAD.map((h, i) => `<option value="${i}">${esc(h) || 'Coluna ' + (i+1)}</option>`).join('');
+  document.querySelectorAll('select[data-q]').forEach(s => {
+    s.innerHTML = opts;
+    const k = s.dataset.q;
+    const idx = HEAD.findIndex(h => GUESS[k].test(h));
+    s.value = String(idx);
+  });
+  $('cfg').classList.remove('hidden');
+  msg('');
+  aiAvailable().then(ok => {
+    if(!$('engine').textContent) msg(ok
+      ? 'IA integrada do Chrome disponível (no dispositivo). Marca a caixa para a usar no inquérito.'
+      : 'IA integrada do Chrome indisponível neste navegador: será usada a análise por palavras-chave.');
+  });
+  renderAll();
+  if(!$('useAI').checked) $('run').click();
+}
+
+/* ---------- Analisar o inquérito ---------- */
+const cell = (r, i) => i < 0 ? '' : (r[i] || '').trim();
+
+$('run').addEventListener('click', async () => {
+  const btn = $('run');
+  if(!DATA){ msg('Primeiro carrega o ficheiro CSV.'); return; }
+  btn.disabled = true;
+  try{
+    const sel = {};
+    document.querySelectorAll('select[data-q]').forEach(s => sel[s.dataset.q] = +s.value);
+
+    const tsIdx = HEAD.findIndex(x => /carimbo|data\/hora|timestamp/i.test(x));
+    const people = DATA.map((r, i) => ({n: i + 1, d: dataISO(cell(r, tsIdx)), g: cell(r, sel.g), m: cell(r, sel.m), o: cell(r, sel.o)}))
+                       .filter(p => p.g || p.m || p.o);
+
+    let aiOK = $('useAI').checked && await aiAvailable();
+    msg(aiOK ? 'A preparar a IA integrada do Chrome…' : 'A analisar com palavras-chave…');
+
+    const total = people.reduce((a, p) => a + ['g','m','o'].filter(k => p[k]).length, 0);
+    const motores = new Set();
+    const items = [];
+    let done = 0;
+
+    for(const p of people){
+      for(const k of ['g','m','o']){
+        if(!p[k]) continue;
+        done++;
+        msg(`A analisar ${done} de ${total} respostas…`);
+        let temas, motor = 'palavras-chave';
+        if(aiOK){
+          try{ temas = await aiThemes(p[k]); motor = 'IA do Chrome'; }
+          catch(e){ aiOK = false; temas = kwThemes(p[k]); }
+        } else temas = kwThemes(p[k]);
+        motores.add(motor);
+        items.push({n: p.n, k, sent: k === 'g' ? 'pos' : (k === 'm' ? 'neg' : 'neu'), campo: CAMPO[k], txt: p[k], temas, src: 'form', data: p.d});
+      }
+    }
+
+    FORM = items;
+    FORM_INFO = {people: people.length, motores: [...motores]};
+    saveForm();
+    msg(`Motor usado: ${FORM_INFO.motores.join(' + ') || '—'}.` +
+        (($('useAI').checked) && !aiOK && motores.has('palavras-chave') ? ' A IA não respondeu em todas as respostas e foi usada a análise por palavras-chave.' : ''));
+    renderAll();
+  } catch(e){
+    msg('Erro na análise: ' + (e && e.message ? e.message : e));
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ---------- Feedback verbal ---------- */
+$('vdata').value = today();
+
+$('vform').addEventListener('submit', e => {
+  e.preventDefault();
+  const txt = $('vtxt').value.trim();
+  if(!txt){ $('vmsg').textContent = 'Escreve o que foi dito.'; $('vtxt').focus(); return; }
+  const tipo = $('vtipo').value;
+  const tags = [...new Set($('vtags').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean))];
+  VERB.unshift({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    tipo, tags, data: $('vdata').value || today(), txt
+  });
+  saveVerbal();
+  $('vtxt').value = '';
+  $('vtags').value = '';
+  $('vmsg').textContent = 'Feedback registado.';
+  renderAll();
+  $('vtxt').focus();
+});
+$('vToggle').addEventListener('click', () => { VOPEN = !VOPEN; renderVerbal(); });
+document.addEventListener('click', e => {
+  const s = e.target.closest('.seg[data-tema]');
+  if(!s) return;
+  const {from, to} = periodo();
+  const src = s.dataset.src, tema = s.dataset.tema, sent = s.dataset.sent;
+  const its = periodFiltered(from, to, src).filter(it => it.sent === sent && it.temas.includes(tema));
+  const tit = {pos:'Positivas', neg:'Negativas', neu:'Neutras'}[sent];
+  $('drill').innerHTML = `
+    <div class="drill-head">
+      <div><span class="src-tag ${src === 'form' ? 'f' : 'v'}">${src === 'form' ? 'Inquérito' : 'Feedback no hotel'}</span> <b>${esc(tema)}</b> · ${tit} (${its.length})</div>
+      <button type="button" class="secondary" data-drill-close>Fechar</button>
+    </div>
+    ${its.length ? its.map(it => `
+      <div class="rep-item">
+        <span class="muted">${fmtDia(it.data)}</span>
+        <span class="chip ${sent === 'pos' ? 'pos' : (sent === 'neg' ? 'neg' : 'oth')}">${esc(it.rotulo)}</span>
+        <p>${esc(it.txt)}</p>
+      </div>`).join('') : '<p class="rep-empty">Sem registos.</p>'}`;
+  $('drill').classList.remove('hidden');
+  $('drill').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+});
+$('drill').addEventListener('click', e => { if(e.target.closest('[data-drill-close]')) $('drill').classList.add('hidden'); });
+$('vlist').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]');
+  if(!b) return;
+  VERB = VERB.filter(x => x.id !== b.dataset.del);
+  saveVerbal();
+  renderAll();
+});
+
+/* ---------- Seletor de fonte ---------- */
+document.querySelectorAll('[data-src]').forEach(b => b.addEventListener('click', () => {
+  SRC = b.dataset.src;
+  renderAll();
+}));
+
+/* ---------- Render ---------- */
+function renderAll(){
+  renderSources();
+  renderSegments();
+  const list = filtered();
+  const rp = recsPeriodo();
+  const recList = periodFiltered(rp.from, rp.to, SRC);
+  renderResults();
+  renderRecs(computeStats(recList), recList.length);
+  renderDetail(list);
+  renderVerbal();
+  renderDaily();
+  $('scope').textContent = `A mostrar: ${SRC_LABEL[SRC]} · ${list.length} registo${list.length === 1 ? '' : 's'}`;
+  $('limits').innerHTML = `<b>Limites a indicar no relatório:</b> a amostra é pequena, por isso os temas indicam tendências e não certezas. A classificação deve ser validada por uma pessoa. O feedback verbal é um registo informal, feito de memória ou em notas, e não substitui o inquérito. As recomendações são benefícios esperados e não resultados comprovados. A análise por palavras-chave não distingue negações nem ironia.`;
+}
+
+function renderResults(){
+  const {from, to} = periodo();
+  const formList = periodFiltered(from, to, 'form');
+  const verbList = periodFiltered(from, to, 'verbal');
+  const sF = computeStats(formList), sV = computeStats(verbList);
+  renderStats(formList, sF, 'statsForm', new Set(formList.map(x => x.n)).size);
+  renderStats(verbList, sV, 'statsVerb', verbList.length);
+  renderChart(sF, 'chartForm', 'form');
+  renderChart(sV, 'chartVerb', 'verbal');
+  renderTable(sF, 'tblForm');
+  renderTable(sV, 'tblVerb');
+  $('drill').classList.add('hidden');
+}
+
+function renderSources(){
+  $('formCount').innerHTML = FORM.length
+    ? `<b>${FORM_INFO.people}</b> respostas analisadas`
+    : (DATA ? `${DATA.length} respostas no ficheiro, por analisar` : 'Sem ficheiro carregado');
+  $('vcount').innerHTML = `<b>${VERB.length}</b> registo${VERB.length === 1 ? '' : 's'}`;
+}
+
+function renderSegments(){
+  document.querySelectorAll('[data-src]').forEach(b => {
+    const on = b.dataset.src === SRC;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function renderStats(list, sorted, elId, n){
+  const negT = sorted.reduce((a, s) => a + s.neg, 0);
+  const posT = sorted.reduce((a, s) => a + s.pos, 0);
+  $(elId).innerHTML = [
+    ['Registos', n === undefined ? list.length : n, ''],
+    ['Temas identificados', sorted.length, ''],
+    ['Menções negativas', negT, 'neg'],
+    ['Menções positivas', posT, 'pos']
+  ].map(([k, v, c]) => `<div class="stat ${c}"><span class="muted">${k}</span><b>${esc(v)}</b></div>`).join('');
+}
+
+function renderChart(sorted, elId, src){
+  const el = $(elId);
+  if(!sorted.length){
+    el.innerHTML = '<div class="empty muted">Sem registos para mostrar. Analisa o inquérito ou adiciona feedback verbal.</div>';
+    return;
+  }
+  const maxT = Math.max(...sorted.map(s => s.total));
+  const seg = (cls, v, sym, tema, sent) => v
+    ? `<span class="seg ${cls}" data-src="${src}" data-tema="${esc(tema)}" data-sent="${sent}" style="width:${(v / maxT * 100).toFixed(2)}%" title="${esc(tema)}: ${v} (clica para ver)">${sym}${v}</span>`
+    : '';
+  el.innerHTML =
+    `<div class="legend">
+       <span><i class="sw pos"></i>Positivas (+)</span>
+       <span><i class="sw neg"></i>Negativas (−)</span>
+       <span><i class="sw oth"></i>Neutras (·)</span>
+     </div>` +
+    sorted.map(s => `
+      <div class="crow">
+        <div class="clabel">${esc(s.tema)}</div>
+        <div class="cbar">
+          ${seg('pos', s.pos, '+', s.tema, 'pos')}${seg('neg', s.neg, '−', s.tema, 'neg')}${seg('oth', s.oth, '·', s.tema, 'neu')}
+        </div>
+        <div class="ctotal">${s.total}</div>
+      </div>`).join('');
+}
+
+function renderTable(sorted, elId){
+  const maxT = Math.max(1, ...sorted.map(s => s.total));
+  const head = `<tr><th>Tema</th><th>Menções</th><th>Positivas</th><th>Negativas</th><th>Neutras</th><th>Exemplo</th></tr>`;
+  const body = sorted.map(s => `<tr>
+      <td><b>${esc(s.tema)}</b><div class="bar"><i style="width:${(s.total / maxT * 100).toFixed(0)}%"></i></div></td>
+      <td>${s.total}</td><td class="pos">${s.pos}</td><td class="neg">${s.neg}</td><td>${s.oth}</td>
+      <td class="muted">${esc(s.ex)}${s.ex.length >= 120 ? '…' : ''}</td></tr>`).join('');
+  $(elId).innerHTML = head + (body || `<tr><td colspan="6" class="muted">Sem dados neste filtro.</td></tr>`);
+}
+
+function renderRecs(sorted, n){
+  // Só entram temas com pelo menos uma menção negativa no período escolhido.
+  const top = sorted.filter(s => s.neg > 0 && (s.tema !== OUTRO || sorted.length <= 3)).slice(0, 3);
+  RECS = top.map(s => {
+    const base = REC[s.tema] || REC[OUTRO];
+    const e = REC_EDITS[s.tema] || {};
+    return {
+      tema: s.tema,
+      problema: `${s.neg} ${s.neg === 1 ? 'menção negativa' : 'menções negativas'} em ${n} ${n === 1 ? 'registo' : 'registos'} (${s.total} ${s.total === 1 ? 'menção' : 'menções'} no total).`,
+      acao: e.acao !== undefined ? e.acao : base.acao,
+      medir: e.medir !== undefined ? e.medir : base.medir
+    };
+  });
+  $('recList').innerHTML = RECS.map((r, i) => `
+    <div class="rec">
+      <span class="num">${i + 1}</span><b>${esc(r.tema)}</b>
+      <div class="muted">Problema: ${esc(r.problema)}</div>
+      <label>Ação<textarea data-rec="${i}" data-f="acao">${esc(r.acao)}</textarea></label>
+      <label>Como medir<input type="text" data-rec="${i}" data-f="medir" value="${esc(r.medir)}"></label>
+    </div>`).join('') || '<div class="empty muted">Não há menções negativas no período e na fonte escolhidos, por isso não há recomendações a gerar. Os elogios não geram recomendações.</div>';
+  document.querySelectorAll('[data-rec]').forEach(el => el.addEventListener('input', () => {
+    const r = RECS[+el.dataset.rec];
+    REC_EDITS[r.tema] = {...(REC_EDITS[r.tema] || {}), [el.dataset.f]: el.value};
+  }));
+}
+
+function renderDetail(list){
+  const rows = list.map((it, i) => `<tr>
+      <td>${i + 1}</td>
+      <td><span class="src-tag ${it.src === 'form' ? 'f' : 'v'}">${it.src === 'form' ? 'Inquérito' : 'Hotel'}</span></td>
+      <td>${esc(it.src === 'form' ? it.campo : it.tipo)}${it.data ? `<div class="muted">${esc(it.data)}</div>` : ''}</td>
+      <td>${esc(it.txt)}</td>
+      <td>${it.temas.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</td>
+    </tr>`).join('');
+  $('detTbl').innerHTML = `<tr><th>#</th><th>Fonte</th><th>Campo / tipo</th><th>Texto</th><th>Temas</th></tr>` +
+    (rows || `<tr><td colspan="5" class="muted">Sem registos neste filtro.</td></tr>`);
+}
+
+function renderVerbal(){
+  $('vlist').classList.toggle('hidden', !VOPEN);
+  $('vToggle').textContent = VOPEN ? '▾ Esconder' : '▸ Mostrar';
+  $('vlist').innerHTML = VERB.length
+    ? VERB.map(v => `
+      <div class="vitem">
+        <div class="vhead">
+          <span class="chip ${TIPOS[v.tipo].cls}">${esc(v.tipo)}</span>
+          <span class="muted">${esc(v.data)}</span>
+          <button class="ghost" data-del="${esc(v.id)}">Remover</button>
+        </div>
+        <p>${esc(v.txt)}</p>
+        <div>${temasOf(v).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+      </div>`).join('')
+    : '<div class="empty muted">Ainda não há feedback verbal registado.</div>';
+}
+
+/* ---------- Exportar ---------- */
+function download(name, text, mime){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: mime}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+$('exCsv').addEventListener('click', () => {
+  const lines = [['fonte','data','campo','texto','temas'].map(csvCell).join(',')];
+  filtered().forEach(it => lines.push([
+    it.src === 'form' ? 'Inquérito' : 'Feedback no hotel',
+    it.data || '', it.src === 'form' ? it.campo : it.tipo, it.txt, it.temas.join('; ')
+  ].map(csvCell).join(',')));
+  download('analise-respostas.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+});
+
+function reportMd(){
+  const list = filtered();
+  const sorted = computeStats(list);
+  const nForm = list.filter(x => x.src === 'form').length;
+  const nVerb = list.length - nForm;
+  return [
+    '# Análise temática · Avaliação pós-estadia', '',
+    `Âmbito: ${SRC_LABEL[SRC]}.`,
+    `Registos: ${nForm} do inquérito e ${nVerb} de feedback recebido no hotel.`,
+    `Motor do inquérito: ${FORM_INFO.motores.join(' + ') || '—'}.`, '',
+    '## Temas', '',
+    '| Tema | Menções | Positivas | Negativas | Neutras |', '|---|---|---|---|---|',
+    ...sorted.map(s => `| ${s.tema} | ${s.total} | ${s.pos} | ${s.neg} | ${s.oth} |`), '',
+    '## Recomendações', '',
+    ...RECS.flatMap((r, i) => [`${i + 1}. **${r.tema}**`, `   - Problema: ${r.problema}`, `   - Ação: ${r.acao}`, `   - Como medir: ${r.medir}`, '']),
+    '## Limites', '',
+    '- A amostra é pequena; os temas indicam tendências, não certezas.',
+    '- O feedback verbal é um registo informal e não substitui o inquérito.',
+    '- A classificação deve ser validada por uma pessoa.',
+    '- Os benefícios das recomendações são esperados, não comprovados.', ''
+  ].join('\n');
+}
+$('exMd').addEventListener('click', () => download('relatorio-pos-estadia.md', reportMd(), 'text/markdown;charset=utf-8'));
+$('cpMd').addEventListener('click', async () => {
+  const md = reportMd();
+  try{
+    await navigator.clipboard.writeText(md);
+    $('cpInfo').textContent = 'Relatório copiado para a área de transferência.';
+  }catch(e){
+    $('cpInfo').textContent = 'Não foi possível copiar automaticamente. Seleciona o texto abaixo e copia-o.';
+    const t = document.createElement('textarea');
+    t.value = md; t.style.width = '100%'; t.style.height = '200px';
+    $('cpInfo').after(t);
+  }
+});
+
+
+/* Conclusões automáticas */
+function insightsOf(items, sorted){
+  if(!items.length) return ['Sem registos suficientes para gerar conclusões.'];
+  const out = [];
+  const pctNeg = Math.round(items.filter(i => i.sent === 'neg').length / items.length * 100);
+  out.push(`${pctNeg}% dos registos são negativos.`);
+  const negs = sorted.filter(s => s.neg > 0).sort((a, b) => b.neg - a.neg);
+  if(negs.length) out.push(`O tema com mais menções negativas é "${negs[0].tema}", com ${negs[0].neg}.`);
+  const poss = sorted.filter(s => s.pos > 0).sort((a, b) => b.pos - a.pos);
+  if(poss.length) out.push(`O tema mais elogiado é "${poss[0].tema}", com ${poss[0].pos} menções positivas.`);
+  const outro = sorted.find(s => s.tema === OUTRO);
+  if(outro && outro.total >= Math.ceil(items.length * 0.3)) out.push(`${outro.total} menções ficaram em "Outro". Convém rever os temas ou usar etiquetas.`);
+  return out;
+}
+
+/* Comparação com o período anterior de igual duração */
+function prevPeriod(from, to){
+  const dur = Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000) + 1;
+  const pTo = addDays(from, -1);
+  return {from: addDays(pTo, -(dur - 1)), to: pTo};
+}
+function compareRows(from, to, src){
+  const prev = prevPeriod(from, to);
+  const a = computeStats(periodFiltered(from, to, src));
+  const b = computeStats(periodFiltered(prev.from, prev.to, src));
+  const temas = [...new Set([...a.map(s => s.tema), ...b.map(s => s.tema)])];
+  const rows = temas.map(t => {
+    const x = (a.find(s => s.tema === t) || {total:0}).total;
+    const y = (b.find(s => s.tema === t) || {total:0}).total;
+    const d = x - y;
+    return {tema:t, atual:x, anterior:y, var: d > 0 ? `▲ +${d}` : (d < 0 ? `▼ ${d}` : '= 0')};
+  }).sort((p, q) => q.atual - p.atual || q.anterior - p.anterior);
+  return {prev, rows};
+}
+function compareLines(from, to, src){
+  const {prev, rows} = compareRows(from, to, src);
+  const titulo = `${fmtDia(prev.from)} a ${fmtDia(prev.to)}`;
+  return ['## Comparação com o período anterior', '', `Período anterior: ${titulo}.`, '',
+    ...(rows.length
+      ? ['| Tema | Atual | Anterior | Variação |', '|---|---|---|---|', ...rows.map(r => `| ${r.tema} | ${r.atual} | ${r.anterior} | ${r.var} |`)]
+      : ['Sem registos nos dois períodos.']), ''];
+}
+function compareHTML(from, to, src){
+  const {prev, rows} = compareRows(from, to, src);
+  const titulo = `${fmtDia(prev.from)} a ${fmtDia(prev.to)}`;
+  return `<div class="rep-h4">Comparação com o período anterior (${esc(titulo)})</div>` +
+    (rows.length
+      ? `<div class="table-wrap"><table>
+          <tr><th>Tema</th><th>Atual</th><th>Anterior</th><th>Variação</th></tr>
+          ${rows.map(r => `<tr><td>${esc(r.tema)}</td><td><b>${r.atual}</b></td><td>${r.anterior}</td><td>${esc(r.var)}</td></tr>`).join('')}
+         </table></div>`
+      : '<p class="rep-empty">Sem registos nos dois períodos.</p>');
+}
+
+/* ---------- Relatório por data ---------- */
+const DAILY_KEY = 'pe-daily-v1';
+let DAILY = {};
+try{ DAILY = JSON.parse(localStorage.getItem(DAILY_KEY) || '{}') || {}; }catch(e){ DAILY = {}; }
+function saveDaily(){ try{ localStorage.setItem(DAILY_KEY, JSON.stringify(DAILY)); }catch(e){} }
+function addDays(iso, n){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function fmtDia(iso){ const p = iso.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
+function periodo(){
+  let from = $('pDe').value || today();
+  let to = $('pAte').value || from;
+  if(from > to) [from, to] = [to, from];
+  return {from, to};
+}
+function recsPeriodo(){
+  let from = $('rDe').value || addDays(today(), -29);
+  let to = $('rAte').value || today();
+  if(from > to) [from, to] = [to, from];
+  return {from, to};
+}
+const keyOf = (from, to, src) => `${from}_${to}_${src || 'all'}`;
+const SRC_NOME = {all:'Todas as fontes', form:'Inquérito', verbal:'Feedback no hotel'};
+/* Converte relatórios guardados em versões anteriores (formato antigo) */
+function normDaily(){
+  const out = {};
+  Object.values(DAILY).forEach(r => {
+    if(!r) return;
+    const from = r.from || r.date;
+    if(!from) return;
+    const to = r.to || from;
+    const src = r.src === 'form' || r.src === 'verbal' ? r.src : 'all';
+    out[keyOf(from, to, src)] = {...r, from, to, src};
+  });
+  DAILY = out;
+  saveDaily();
+}
+normDaily();
+let DIAS_OPEN = true;
+
+/* Data do carimbo do Forms (AAAA/MM/DD ou DD/MM/AAAA) em AAAA-MM-DD */
+function dataISO(s){
+  const str = String(s || '');
+  const m = str.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+  if(m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  const d = str.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+  if(d) return `${d[3]}-${d[2].padStart(2, '0')}-${d[1].padStart(2, '0')}`;
+  return '';
+}
+
+/* Registos de ambas as fontes dentro do período */
+function periodItems(from, to){
+  const f = FORM.filter(x => x.data && x.data >= from && x.data <= to)
+    .map(x => ({...x, src:'form', rotulo: x.campo}));
+  const v = VERB.filter(r => r.data >= from && r.data <= to)
+    .map(r => ({...itemOf(r), rotulo: r.tipo}));
+  return [...f, ...v];
+}
+/* Registos do período, só da fonte escolhida ('all', 'form' ou 'verbal') */
+function periodFiltered(from, to, src){
+  const its = periodItems(from, to);
+  return (!src || src === 'all') ? its : its.filter(x => x.src === src);
+}
+function resumoPeriodo(its){
+  return {
+    nForm: new Set(its.filter(x => x.src === 'form').map(x => x.n)).size,
+    nVerb: its.filter(x => x.src === 'verbal').length,
+    pos: its.filter(x => x.sent === 'pos').length,
+    neg: its.filter(x => x.sent === 'neg').length,
+    neu: its.filter(x => x.sent === 'neu').length
+  };
+}
+
+function buildReport(from, to, compare, src){
+  src = src || 'all';
+  if(from > to) [from, to] = [to, from];
+  const its = periodFiltered(from, to, src);
+  const r = resumoPeriodo(its);
+  const sorted = computeStats(its);
+  const dias = [...new Set(its.map(x => x.data))].sort();
+  const titulo = from === to ? `Dia ${fmtDia(from)}` : `${fmtDia(from)} a ${fmtDia(to)}`;
+  const temasMd = sorted.length
+    ? ['| Tema | Menções | Positivas | Negativas | Neutras |', '|---|---|---|---|---|',
+       ...sorted.map(s => `| ${s.tema} | ${s.total} | ${s.pos} | ${s.neg} | ${s.oth} |`)].join('\n')
+    : 'Sem temas identificados.';
+  const porData = dias.flatMap(d => {
+    const di = its.filter(x => x.data === d);
+    const nf = new Set(di.filter(x => x.src === 'form').map(x => x.n)).size;
+    const nv = di.filter(x => x.src === 'verbal').length;
+    return [
+      `## ${fmtDia(d)}`, '',
+      ...(src !== 'verbal' ? [`Inquérito: ${nf} resposta(s).`] : []),
+      ...(src !== 'form' ? [`Feedback no hotel: ${nv} registo(s).`] : []), '',
+      ...di.map((it, i) => `${i + 1}. **${it.src === 'form' ? 'Inquérito' : 'Hotel'} · ${it.rotulo}**: ${it.txt} _(temas: ${it.temas.join('; ')})_`), ''
+    ];
+  });
+  const md = [
+    `# Relatório · ${SRC_NOME[src]} · ${titulo}`, '',
+    ...(src !== 'verbal' ? [`Inquérito: ${r.nForm} resposta(s).`] : []),
+    ...(src !== 'form' ? [`Feedback no hotel: ${r.nVerb} registo(s).`] : []),
+    `Sentimento: positivo ${r.pos} · negativo ${r.neg} · neutro ${r.neu}.`, '',
+    '## Principais conclusões', '', ...insightsOf(its, sorted).map(t => '- ' + t), '',
+    '## Temas do período', '', temasMd, '',
+    ...(compare ? compareLines(from, to, src) : []),
+    ...(porData.length ? ['## Registos por data', '', ...porData] : ['Sem registos neste período.', '']),
+    '## Limites', '',
+    '- Feedback verbal informal; não substitui o inquérito.',
+    '- Confirma que não foram registados nomes de hóspedes nem números de quarto.', ''
+  ].join('\n');
+  return {from, to, src, n: r.nForm + r.nVerb, md, generated: new Date().toISOString()};
+}
+
+function reportHTML(from, to, compare, src){
+  src = src || 'all';
+  const its = periodFiltered(from, to, src);
+  const r = resumoPeriodo(its);
+  const sorted = computeStats(its);
+  const dias = [...new Set(its.map(x => x.data))].sort();
+  const titulo = from === to ? `Dia ${fmtDia(from)}` : `${fmtDia(from)} a ${fmtDia(to)}`;
+  const maxT = Math.max(1, ...sorted.map(s => s.total));
+  const plural = (n, s) => `${n} ${s}${n === 1 ? '' : 's'}`;
+  const kpis = [];
+  if(src !== 'verbal') kpis.push(['Inquérito', plural(r.nForm, 'resposta'), '']);
+  if(src !== 'form') kpis.push(['Feedback no hotel', plural(r.nVerb, 'registo'), '']);
+  kpis.push(['Positivos', r.pos, 'pos'], ['Negativos', r.neg, 'neg']);
+  const tagsOf = temas => temas.map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  return `
+    <div class="rep">
+      <div class="rep-kicker">Relatório · ${esc(SRC_NOME[src])}</div>
+      <h3 class="rep-title">${esc(titulo)}</h3>
+      <div class="stats">${kpis.map(([k, v, c]) => `<div class="stat ${c}"><span class="muted">${k}</span><b>${esc(String(v))}</b></div>`).join('')}</div>
+
+      <div class="rep-h4">Principais conclusões</div>
+      <ul class="insights">${insightsOf(its, sorted).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+
+      <div class="rep-h4">Temas do período</div>
+      ${sorted.length ? sorted.map(s => `
+        <div class="tema-row">
+          <div class="clabel">${esc(s.tema)}</div>
+          <div class="tema-bar"><i style="width:${(s.total / maxT * 100).toFixed(0)}%"></i></div>
+          <div class="tema-num"><b>${s.total}</b> menções · <span class="pos">+${s.pos}</span> <span class="neg">−${s.neg}</span> · ${s.oth}</div>
+        </div>`).join('') : '<p class="rep-empty">Sem temas identificados.</p>'}
+
+      ${compare ? compareHTML(from, to, src) : ''}
+
+    </div>`;
+}
+
+function renderDaily(){
+  const {from, to} = periodo();
+  const its = periodFiltered(from, to, DSRC);
+  const periodoTxt = from === to ? fmtDia(from) : `${fmtDia(from)} e ${fmtDia(to)}`;
+  document.querySelectorAll('[data-dsrc]').forEach(b => {
+    const on = b.dataset.dsrc === DSRC;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  $('dInfo').textContent = its.length
+    ? `${its.length} registo${its.length === 1 ? '' : 's'} (${SRC_NOME[DSRC].toLowerCase()}) entre ${periodoTxt}. ${DAILY[keyOf(from, to, DSRC)] ? 'Relatório guardado no histórico.' : 'Ainda não guardado no histórico.'}`
+    : `Sem registos (${SRC_NOME[DSRC].toLowerCase()}) entre ${periodoTxt}.`;
+  $('dOut').innerHTML = its.length ? reportHTML(from, to, $('dComp').checked, DSRC) : '';
+  const saved = Object.values(DAILY)
+    .sort((a, b) => (b.from || '').localeCompare(a.from || '') || (b.to || '').localeCompare(a.to || '')).slice(0, 30);
+  $('dList').innerHTML = saved.length
+    ? saved.map(r => `
+      <div class="vitem">
+        <div class="vhead">
+          <b>${r.from === r.to ? fmtDia(r.from) : fmtDia(r.from) + ' a ' + fmtDia(r.to)}</b>
+          <span class="src-tag ${r.src === 'form' ? 'f' : (r.src === 'verbal' ? 'v' : '')}">${esc(SRC_NOME[r.src || 'all'])}</span>
+          <span class="muted">${r.n} resposta(s) e registo(s)</span>
+          <button class="secondary" data-dl="${esc(keyOf(r.from, r.to, r.src))}">Descarregar</button>
+        </div>
+      </div>`).join('')
+    : '<div class="empty muted">Ainda não há relatórios guardados.</div>';
+}
+
+$('pDe').value = today();
+$('pAte').value = today();
+$('pDe').addEventListener('change', renderAll);
+$('pAte').addEventListener('change', renderAll);
+$('rDe').addEventListener('change', renderAll);
+$('rAte').addEventListener('change', renderAll);
+$('rDe').value = addDays(today(), -29);
+$('rAte').value = today();
+$('dComp').addEventListener('change', renderDaily);
+document.querySelectorAll('[data-dsrc]').forEach(b => b.addEventListener('click', () => {
+  DSRC = b.dataset.dsrc;
+  renderDaily();
+}));
+$('dOut').addEventListener('click', e => {
+  if(e.target.closest('[data-toggle-dias]')){ DIAS_OPEN = !DIAS_OPEN; renderDaily(); }
+});
+$('dGen').addEventListener('click', () => {
+  const {from, to} = periodo();
+  if(!periodFiltered(from, to, DSRC).length){ $('dInfo').textContent = `Sem registos (${SRC_NOME[DSRC].toLowerCase()}) entre ${fmtDia(from)} e ${fmtDia(to)} para gerar relatório.`; return; }
+  DAILY[keyOf(from, to, DSRC)] = buildReport(from, to, $('dComp').checked, DSRC);
+  saveDaily();
+  renderDaily();
+});
+$('dDl').addEventListener('click', () => {
+  const {from, to} = periodo();
+  if(!periodFiltered(from, to, DSRC).length){ $('dInfo').textContent = `Sem registos (${SRC_NOME[DSRC].toLowerCase()}) entre ${fmtDia(from)} e ${fmtDia(to)}.`; return; }
+  download(`relatorio-${keyOf(from, to, DSRC)}.md`, buildReport(from, to, $('dComp').checked, DSRC).md, 'text/markdown;charset=utf-8');
+});
+$('dList').addEventListener('click', e => {
+  const b = e.target.closest('[data-dl]');
+  if(!b) return;
+  const r = DAILY[b.dataset.dl];
+  if(r) download(`relatorio-${b.dataset.dl}.md`, r.md, 'text/markdown;charset=utf-8');
+});
+/* Ao abrir a app, guarda o relatório de ontem (todas as fontes) se ainda não existir e houver registos */
+function autoDaily(){
+  const y = addDays(today(), -1);
+  let gerou = false;
+  ['form', 'verbal'].forEach(src => {
+    if(!DAILY[keyOf(y, y, src)] && periodFiltered(y, y, src).length){
+      DAILY[keyOf(y, y, src)] = buildReport(y, y, false, src);
+      gerou = true;
+    }
+  });
+  if(gerou){
+    saveDaily();
+    $('pDe').value = y;
+    $('pAte').value = y;
+    renderDaily();
+    $('dInfo').textContent = `Relatórios de ${fmtDia(y)} gerados automaticamente. ` + $('dInfo').textContent;
+  }
+}
+
+/* ---------- Arranque ---------- */
+function showApp(){
+  $('app').classList.remove('hidden');
+  autoDaily();
+}
+
+showApp();
+try{ renderAll(); }catch(e){ showFatal('Erro ao mostrar os dados: ' + e.message + '.'); }
+</script>
+</body>
+</html>
